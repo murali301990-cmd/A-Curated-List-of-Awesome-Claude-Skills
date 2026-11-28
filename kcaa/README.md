@@ -66,6 +66,10 @@ Claude Desktop / Claude Code config:
 }
 ```
 
+Claude Desktop on Windows (`%APPDATA%\Claude\claude_desktop_config.json`, or Settings ▸
+Developer ▸ Edit Config): see [docs/claude_desktop_config.windows.example.json](docs/claude_desktop_config.windows.example.json),
+which registers kcaa (as `py -m kcaa`) together with KiCAD-MCP-Server. Double every `\` in JSON paths.
+
 Claude Code one-liner: `claude mcp add kcaa -- kcaa --project /path/to/board.kicad_pro`
 
 ## Quick start — KiCad plugin
