@@ -97,7 +97,7 @@ Set `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`) or enter a key under **Settings**.
 Resources: `kicad://project/info`, `kicad://schematic/components`, `kicad://schematic/bom`,
 `kicad://pcb/summary`. Prompts: `design_review`, `power_stage_review`, `fab_release_checklist`.
 
-See [docs/tools.md](docs/tools.md), [docs/plugin.md](docs/plugin.md) and
+See [docs/clients.md](docs/clients.md) (Claude Desktop, Claude Code, Antigravity), [docs/tools.md](docs/tools.md), [docs/plugin.md](docs/plugin.md) and
 [docs/architecture.md](docs/architecture.md).
 
 ## Configuration
