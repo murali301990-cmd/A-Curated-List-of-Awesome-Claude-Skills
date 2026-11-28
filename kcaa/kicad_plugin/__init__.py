@@ -10,11 +10,24 @@ import os
 
 try:
     import pcbnew  # type: ignore
-except ImportError:  # not running inside KiCad
+except ImportError:  # KiCad's Python module is not installed
     pcbnew = None
 
 
-if pcbnew is not None:
+def running_inside_kicad() -> bool:
+    """True only inside the KiCad GUI. ``pcbnew`` is importable from any Python that KiCad
+    installed into (e.g. the system Python on Linux), but registering an action plugin
+    without the KiCad application trips an assert."""
+    if pcbnew is None:
+        return False
+    try:
+        import wx  # type: ignore
+    except Exception:  # missing, or built for a different Python (fails with AttributeError)
+        return False
+    return wx.GetApp() is not None
+
+
+if running_inside_kicad():
     class KiCadAIPlugin(pcbnew.ActionPlugin):
         _frame = None
 

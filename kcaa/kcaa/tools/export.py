@@ -78,14 +78,19 @@ def export_gerbers(layers: str = "") -> dict:
             "files": sorted(p.name for p in out.iterdir())}
 
 
-def export_bom_csv() -> dict:
+def export_bom_csv(grouped: bool = True, exclude_dnp: bool = True) -> dict:
     """Export a CSV bill of materials from the schematic via kicad-cli (KiCad 8+).
     On older KiCad, generate_bom gives the same grouping without kicad-cli."""
     _require_writes()
     require_version(8, "CSV BOM export")
     ctx = get_project()
     out = ctx.output_dir / f"{ctx.name}-bom.csv"
-    res = run_kicad_cli(["sch", "export", "bom", "-o", str(out), str(ctx.require_schematic())])
+    args = ["sch", "export", "bom", "-o", str(out)]
+    if grouped:  # one line per value + footprint, like generate_bom
+        args += ["--group-by", "Value,Footprint"]
+    if exclude_dnp:
+        args.append("--exclude-dnp")
+    res = run_kicad_cli([*args, str(ctx.require_schematic())])
     return {**res.as_dict(), "file": str(out)}
 
 

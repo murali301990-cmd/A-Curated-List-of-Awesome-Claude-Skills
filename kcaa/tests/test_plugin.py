@@ -177,12 +177,20 @@ class OpenAILoopTests(unittest.TestCase):
         self.assertEqual(msgs[-1], {"role": "tool", "tool_call_id": "c1", "content": '{"tool": "get_board_summary"}'})
 
 
+class PluginImportTests(unittest.TestCase):
+    def test_not_registered_outside_kicad(self):
+        import kicad_plugin
+        self.assertFalse(kicad_plugin.running_inside_kicad())
+        self.assertFalse(hasattr(kicad_plugin, "KiCadAIPlugin"))
+
+
 class AutorouterTests(unittest.TestCase):
     def test_command(self):
         cmd = autorouter.build_command("java", "fr.jar", "a.dsn", "a.ses", passes=5, threads=4)
         self.assertEqual(cmd, ["java", "-jar", "fr.jar", "-de", "a.dsn", "-do", "a.ses", "-mp", "5", "-mt", "4"])
 
-    def test_requires_kicad(self):
+    def test_missing_jar(self):
+        # Raises either "pcbnew not importable" or "jar not found", depending on the machine.
         with self.assertRaises(autorouter.AutorouteError):
             autorouter.autoroute("missing.jar")
 

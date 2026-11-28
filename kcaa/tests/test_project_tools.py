@@ -222,6 +222,35 @@ class RealKiCadCliTests(unittest.TestCase):
         exts = {f.rsplit(".", 1)[-1] for f in res["files"]}
         self.assertTrue({"gtl", "gbl", "gm1", "drl"} <= exts, res["files"])
 
+    def _need_8(self):
+        from kcaa.utils.kicad_cli import cli_version
+        if cli_version()[0] < 8:
+            self.skipTest("needs kicad-cli 8+")
+
+    def test_erc_and_drc_run(self):
+        self._need_8()
+        for fn in (export.run_erc, export.run_drc):
+            with self.subTest(fn=fn.__name__):
+                res = fn()
+                self.assertTrue(res["ok"], res["stderr"])
+                self.assertGreater(res["summary"]["total"], 0)  # the fixture has dangling labels/tracks
+
+    def test_kicad_sees_all_parts(self):
+        res = export.export_netlist()
+        self.assertTrue(res["ok"], res["stderr"])
+        text = open(res["file"]).read()
+        self.assertEqual(text.count("(comp "), 7)
+
+    def test_bom_csv_matches_generate_bom(self):
+        self._need_8()
+        import csv
+        res = export.export_bom_csv()
+        self.assertTrue(res["ok"], res["stderr"])
+        rows = list(csv.DictReader(open(res["file"])))
+        got = sorted((r["Value"], r["Qty"]) for r in rows)
+        want = sorted((l["value"], str(l["quantity"])) for l in schematic.generate_bom())
+        self.assertEqual(got, want)
+
     def test_version_reported(self):
         self.assertRegex(project.get_project_info()["kicad_cli_version"], r"^\d+\.\d+")
 
