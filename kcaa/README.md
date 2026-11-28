@@ -39,7 +39,8 @@ kcaa/
 ## Requirements
 
 - Python 3.10+, `mcp>=1.2` (both the 1.x `FastMCP` and 2.x `MCPServer` APIs are supported)
-- KiCad 7+ for `kicad-cli` (ERC, DRC, exports). Parsing tools work without KiCad installed.
+- KiCad 8+ for `kicad-cli` ERC, DRC and CSV BOM; KiCad 7 covers Gerber/drill/netlist/PDF
+  exports. Use the same KiCad version that saved the project. Parsing tools work without KiCad.
 - Plugin only: `anthropic` and/or `openai` installed in **KiCad's** Python; Java 17+ and the
   FreeRouting jar for autorouting.
 

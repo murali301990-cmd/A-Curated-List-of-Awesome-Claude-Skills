@@ -31,7 +31,13 @@ When a tool fails for an expected reason (no project, unknown reference, missing
 | `get_board_summary()` | Copper layers, thickness, Edge.Cuts bounding box, counts of footprints / nets / segments / vias / zones, total track length and a histogram of track widths. |
 | `list_footprints(layer="")` | Reference, value, footprint, layer and position. Supports KiCad 6/7 `fp_text` and KiCad 8+ `property` forms. |
 
-## Checks and exports (kicad-cli, KiCad 7+)
+## Checks and exports (kicad-cli)
+
+`kicad-cli` can only open files saved by the same or an older KiCad: a KiCad 9 project needs
+KiCad 9's `kicad-cli`. When a file fails to load, the result includes a `hint` saying so.
+`run_erc`, `run_drc` and `export_bom_csv` need KiCad 8+ and refuse with a clear message on
+KiCad 7 (use `generate_bom` instead of `export_bom_csv` there). `get_project_info` reports
+the `kicad_cli_version` in use.
 
 | Tool | kicad-cli command |
 |---|---|

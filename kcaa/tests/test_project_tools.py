@@ -117,10 +117,35 @@ class ExportTests(unittest.TestCase):
     def setUp(self):
         self.proj = copy_buck_project()
         context.set_project(self.proj)
+        from kcaa.utils import kicad_cli
+        self.cfg = mock.patch.object(kicad_cli, "get_config")
+        self.cfg.start().return_value.kicad_cli = "/fake/kicad-cli"
+        self.ver = mock.patch.object(kicad_cli, "cli_version_string", return_value="9.0.2")
+        self.ver.start()
 
     def tearDown(self):
+        mock.patch.stopall()
         context.clear_project()
         reset_config()
+
+    def test_old_kicad_cli_gets_clear_error(self):
+        from kcaa.utils import kicad_cli
+        self.ver.stop()
+        with mock.patch.object(kicad_cli, "cli_version_string", return_value="7.0.11"), \
+                mock.patch.object(export, "run_kicad_cli") as run:
+            for fn in (export.run_drc, export.run_erc, export.export_bom_csv):
+                with self.subTest(fn=fn.__name__), self.assertRaises(kicad_cli.KiCadVersionError) as cm:
+                    fn()
+                self.assertIn("KiCad 8.0 or newer", str(cm.exception))
+                self.assertIn("7.0.11", str(cm.exception))
+            run.assert_not_called()
+        self.ver.start()
+
+    def test_load_failure_hint(self):
+        from kcaa.utils.kicad_cli import CliResult
+        d = CliResult(["kicad-cli"], 3, "Failed to load schematic file", "").as_dict()
+        self.assertIn("newer KiCad", d["hint"])
+        self.assertNotIn("hint", CliResult(["kicad-cli"], 0, "", "").as_dict())
 
     def _fake_cli(self, report_json=None):
         def fake(args, timeout=300):
@@ -165,10 +190,40 @@ class ExportTests(unittest.TestCase):
 
     def test_missing_cli_message(self):
         from kcaa.utils import kicad_cli
+        self.cfg.stop()
         with mock.patch.object(kicad_cli, "get_config") as cfg:
             cfg.return_value.kicad_cli = None
             with self.assertRaises(kicad_cli.KiCadCliNotFound):
                 kicad_cli.run_kicad_cli(["version"])
+            with self.assertRaises(kicad_cli.KiCadCliNotFound):
+                export.run_drc()
+        self.cfg.start()
+
+
+from kcaa.config import find_kicad_cli  # noqa: E402
+
+
+@unittest.skipUnless(find_kicad_cli(), "kicad-cli not installed")
+class RealKiCadCliTests(unittest.TestCase):
+    """Runs the installed kicad-cli against the fixture board."""
+
+    def setUp(self):
+        reset_config()
+        context.set_project(copy_buck_project())
+
+    def tearDown(self):
+        context.clear_project()
+        reset_config()
+
+    def test_gerbers_and_drill(self):
+        res = export.export_gerbers()
+        self.assertTrue(res["gerbers"]["ok"], res["gerbers"]["stderr"])
+        self.assertTrue(res["drill"]["ok"], res["drill"]["stderr"])
+        exts = {f.rsplit(".", 1)[-1] for f in res["files"]}
+        self.assertTrue({"gtl", "gbl", "gm1", "drl"} <= exts, res["files"])
+
+    def test_version_reported(self):
+        self.assertRegex(project.get_project_info()["kicad_cli_version"], r"^\d+\.\d+")
 
 
 if __name__ == "__main__":

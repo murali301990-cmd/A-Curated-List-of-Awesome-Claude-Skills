@@ -6,6 +6,7 @@ import json
 
 from kcaa import context
 from kcaa.config import get_config
+from kcaa.utils.kicad_cli import cli_version_string
 
 KICAD_EXTS = (".kicad_pro", ".kicad_sch", ".kicad_pcb", ".kicad_sym", ".kicad_mod",
               ".kicad_dru", ".kicad_wks", ".net", ".csv", ".gbr", ".drl", ".pdf")
@@ -21,6 +22,7 @@ def get_project_info() -> dict:
     ctx = context.get_project()
     info = ctx.as_dict()
     info["kicad_cli"] = get_config().kicad_cli
+    info["kicad_cli_version"] = cli_version_string() or None
     if ctx.project_file and ctx.project_file.exists():
         try:
             pro = json.loads(ctx.project_file.read_text(encoding="utf-8"))

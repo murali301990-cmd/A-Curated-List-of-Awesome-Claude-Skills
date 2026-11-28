@@ -7,7 +7,7 @@ from pathlib import Path
 
 from kcaa.config import get_config
 from kcaa.context import get_project
-from kcaa.utils.kicad_cli import run_kicad_cli
+from kcaa.utils.kicad_cli import require_version, run_kicad_cli
 
 
 def _summarise_report(report_path: Path) -> dict:
@@ -38,6 +38,7 @@ def _summarise_report(report_path: Path) -> dict:
 
 def run_erc() -> dict:
     """Run the electrical rules check on the schematic and summarise violations."""
+    require_version(8, "ERC")
     ctx = get_project()
     out = ctx.output_dir / f"{ctx.name}-erc.json"
     res = run_kicad_cli(["sch", "erc", "--format", "json", "--severity-all",
@@ -47,6 +48,7 @@ def run_erc() -> dict:
 
 def run_drc(schematic_parity: bool = True) -> dict:
     """Run the design rules check on the board (optionally with schematic parity)."""
+    require_version(8, "DRC")
     ctx = get_project()
     out = ctx.output_dir / f"{ctx.name}-drc.json"
     args = ["pcb", "drc", "--format", "json", "--severity-all", "-o", str(out)]
@@ -77,8 +79,10 @@ def export_gerbers(layers: str = "") -> dict:
 
 
 def export_bom_csv() -> dict:
-    """Export a CSV bill of materials from the schematic via kicad-cli."""
+    """Export a CSV bill of materials from the schematic via kicad-cli (KiCad 8+).
+    On older KiCad, generate_bom gives the same grouping without kicad-cli."""
     _require_writes()
+    require_version(8, "CSV BOM export")
     ctx = get_project()
     out = ctx.output_dir / f"{ctx.name}-bom.csv"
     res = run_kicad_cli(["sch", "export", "bom", "-o", str(out), str(ctx.require_schematic())])
