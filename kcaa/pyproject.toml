@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kcaa"
+version = "0.1.0"
+description = "KiCad AI Assistant - MCP server and KiCad action plugin for LLM-driven PCB design review"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+keywords = ["kicad", "mcp", "pcb", "eda", "llm", "claude"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
+dependencies = ["mcp>=1.2"]
+
+[project.optional-dependencies]
+# Needed only by the KiCad plugin's chat panel, not by the MCP server.
+anthropic = ["anthropic>=0.75"]
+openai = ["openai>=1.40"]
+plugin = ["anthropic>=0.75", "openai>=1.40"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+kcaa = "kcaa.server:main"
+
+[tool.setuptools.packages.find]
+include = ["kcaa*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,8 @@
+{
+  "board": {"design_settings": {"rules": {"min_clearance": 0.15, "min_track_width": 0.2, "min_via_diameter": 0.5, "solder_mask_to_copper_clearance": 0.0}}},
+  "net_settings": {"classes": [
+    {"name": "Default", "clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3},
+    {"name": "Power", "clearance": 0.3, "track_width": 1.5, "via_diameter": 0.8, "via_drill": 0.4}
+  ]},
+  "meta": {"filename": "buck.kicad_pro", "version": 1}
+}

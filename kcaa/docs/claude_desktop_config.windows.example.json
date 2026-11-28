@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "kicad": {
+      "command": "node",
+      "args": ["C:\\Users\\YOUR_USERNAME\\KiCAD-MCP-Server\\dist\\index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "PYTHONPATH": "C:\\Program Files\\KiCad\\9.0\\bin\\Lib\\site-packages",
+        "LOG_LEVEL": "info",
+        "KICAD_AUTO_LAUNCH": "false",
+        "KICAD_INTERACTIVE_SCHEMATIC": "false",
+        "KICAD_MCP_DEV": "0"
+      }
+    },
+    "kcaa": {
+      "command": "py",
+      "args": ["-m", "kcaa"],
+      "env": {
+        "KCAA_PROJECT_DIR": "C:\\Users\\YOUR_USERNAME\\Documents\\YOUR_KICAD_PROJECTS",
+        "KICAD_CLI": "C:\\Program Files\\KiCad\\9.0\\bin\\kicad-cli.exe"
+      }
+    }
+  }
+}
